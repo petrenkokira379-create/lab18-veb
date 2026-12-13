@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechShop — Інтернет-магазин електроніки (ЛР №18)</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">TechShop</a>
+
+      <div class="header-controls">
+        <button type="button" id="themeToggleBtn" class="btn btn-outline" aria-label="Змінити тему">
+          Темна тема
+        </button>
+        <button type="button" id="favoritesToggleBtn" class="btn btn-outline">
+          Улюблене (<span id="favoritesCount">0</span>)
+        </button>
+        <button type="button" id="openCartBtn" class="btn btn-primary">
+          Кошик (<span id="cartCount">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="filters-panel" aria-label="Фільтрація та пошук товарів">
+      <div class="filter-group">
+        <label for="searchInput">Пошук за назвою</label>
+        <input type="search" id="searchInput" placeholder="Наприклад: SSD, Monitor...">
+      </div>
+
+      <div class="filter-group">
+        <label for="categorySelect">Категорія</label>
+        <select id="categorySelect">
+          <option value="all">Усі категорії</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="maxPriceInput">Макс. ціна ($)</label>
+        <input type="number" id="maxPriceInput" min="1" step="1" placeholder="Без обмежень">
+      </div>
+
+      <div class="filter-group">
+        <label for="sortSelect">Сортування</label>
+        <select id="sortSelect">
+          <option value="default">За замовчуванням</option>
+          <option value="price-asc">Від дешевших до дорожчих</option>
+          <option value="price-desc">Від дорожчих до дешевших</option>
+          <option value="rating-desc">За рейтингом</option>
+        </select>
+      </div>
+
+      <div class="filter-actions">
+        <button type="button" id="resetFiltersBtn" class="btn btn-outline">Скинути</button>
+      </div>
+    </section>
+
+    <section id="favoritesSection" class="favorites-box hidden">
+      <div class="section-head">
+        <h2>Обрані товари</h2>
+        <button type="button" id="clearFavoritesBtn" class="btn btn-outline btn-sm">Очистити</button>
+      </div>
+      <div id="favoritesGrid" class="products-grid"></div>
+    </section>
+
+    <section class="catalog-section">
+      <div class="section-head">
+        <h1>Каталог товарів</h1>
+        <span id="resultsInfo" class="muted-text">Завантаження...</span>
+      </div>
+
+      <div id="productsGrid" class="products-grid"></div>
+      <nav id="paginationContainer" class="pagination" aria-label="Навігація сторінками"></nav>
+    </section>
+  </main>
+
+  <div id="cartModalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2 id="cartModalTitle">Оформлення замовлення</h2>
+        <button type="button" id="closeCartBtn" class="btn-close" aria-label="Закрити вікно">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="cartItemsContainer" class="cart-items"></div>
+        <div class="cart-total-row">
+          <span>Разом до сплати:</span>
+          <strong id="cartTotalPrice">0.00 $</strong>
+        </div>
+
+        <form id="checkoutForm" class="checkout-form" novalidate>
+          <h3>Дані отримувача</h3>
+
+          <div class="form-row">
+            <label for="clientName">ПІБ отримувача *</label>
+            <input type="text" id="clientName" name="client_name" placeholder="Петренко Кіра" required>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="clientPhone">Телефон *</label>
+              <input type="tel" id="clientPhone" name="client_phone" placeholder="+380991234567" required>
+            </div>
+
+            <div class="form-row">
+              <label for="clientEmail">Email *</label>
+              <input type="email" id="clientEmail" name="client_email" placeholder="kira@example.com" required>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="deliveryCity">Місто доставки *</label>
+              <input type="text" id="deliveryCity" name="delivery_city" placeholder="Львів" required>
+            </div>
+
+            <div class="form-row">
+              <label for="deliveryBranch">Номер відділення</label>
+              <input type="number" id="deliveryBranch" name="delivery_branch" min="1" placeholder="12">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="paymentType">Спосіб оплати</label>
+              <select id="paymentType" name="payment_type">
+                <option value="card_online">Карткою онлайн</option>
+                <option value="cash_on_delivery">Оплата при отриманні</option>
+                <option value="apple_pay">Apple Pay</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label for="promoCode">Промокод</label>
+              <input type="text" id="promoCode" name="promo_code" placeholder="SPRING2026">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="orderComment">Коментар до замовлення</label>
+            <textarea id="orderComment" name="order_comment" rows="2" placeholder="Необов'язково"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Підтвердити замовлення</button>
+        </form>
+
+        <details class="dto-preview-box" open>
+          <summary>Попередній перегляд DTO для бекенда (JSON)</summary>
+          <div class="dto-actions">
+            <button type="button" id="copyDtoBtn" class="btn btn-outline btn-sm">Копіювати JSON DTO</button>
+            <span id="copyStatusText" class="muted-text"></span>
+          </div>
+          <pre id="dtoPreviewOutput" class="dto-preview-code">Оформіть замовлення, щоб побачити DTO...</pre>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/scripts/orderService.js"></script>
+  <script src="assets/scripts/main.js"></script>
+</body>
+</html>
